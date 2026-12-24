@@ -14,6 +14,7 @@ export interface AddTaskFromAppUriPayload {
   notes?: string;
   projectId?: string;
   dueDay?: string;
+  open?: string;
 }
 
 export const parseAddTaskFromAppUriPayload = (
@@ -26,17 +27,19 @@ export const parseAddTaskFromAppUriPayload = (
   ) {
     return null;
   }
-  const { title, notes, projectId, dueDay } = data as {
+  const { title, notes, projectId, dueDay, open } = data as {
     title: string;
     notes?: unknown;
     projectId?: unknown;
     dueDay?: unknown;
+    open?: unknown;
   };
   return {
     title,
     ...(typeof notes === 'string' ? { notes } : {}),
     ...(typeof projectId === 'string' ? { projectId } : {}),
     ...(typeof dueDay === 'string' ? { dueDay } : {}),
+    ...(typeof open === 'string' ? { open } : {}),
   };
 };
 

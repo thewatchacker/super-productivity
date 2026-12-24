@@ -127,7 +127,7 @@ export class AppUriQuickActionsService implements OnDestroy {
     }
 
     if (action.type === 'open-task') {
-      void this._openTask(action.taskId);
+      void this.openTask(action.taskId);
       return;
     }
 
@@ -143,8 +143,10 @@ export class AppUriQuickActionsService implements OnDestroy {
    * and context switch clears the selection (LayoutEffects /
    * WorkContextEffects). An archived task has no live entity for the panel to
    * show, so it only gets the worklog jump.
+   *
+   * Also used on all platforms by `create-task` with `open=true`.
    */
-  private async _openTask(taskId: string): Promise<void> {
+  async openTask(taskId: string): Promise<void> {
     // The link may have been clicked in a fullscreen note editor or in the focus
     // mode notes. Both would keep covering the task, and the focus overlay also
     // blocks route changes (FocusOverlayOpenGuard).

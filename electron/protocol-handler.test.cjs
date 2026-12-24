@@ -165,6 +165,7 @@ test('create-task forwards the decoded title from the path segment and shows the
         notes: undefined,
         projectId: undefined,
         dueDay: undefined,
+        open: undefined,
       },
     },
   ]);
@@ -192,6 +193,7 @@ test('create-task forwards title, notes, and projectId from query params', () =>
         notes: '2% fat',
         projectId: 'proj-1',
         dueDay: undefined,
+        open: undefined,
       },
     },
   ]);
@@ -210,6 +212,15 @@ test('create-task forwards dueDay unvalidated, even when empty (renderer validat
   }
 });
 
+test('create-task forwards the open param', () => {
+  const { processProtocolUrl } = loadModule();
+  const win = makeWin();
+
+  processProtocolUrl('superproductivity://create-task?title=Buy%20milk&open=true', win);
+
+  assert.equal(win.sent[0].payload.open, 'true');
+});
+
 test('create-task action name is case-insensitive', () => {
   const { processProtocolUrl } = loadModule();
   const win = makeWin();
@@ -224,6 +235,7 @@ test('create-task action name is case-insensitive', () => {
         notes: undefined,
         projectId: undefined,
         dueDay: undefined,
+        open: undefined,
       },
     },
   ]);
@@ -249,7 +261,13 @@ test('create-task with a present-but-empty title forwards it (renderer shows the
   assert.deepEqual(win.sent, [
     {
       channel: 'ADD_TASK_FROM_APP_URI',
-      payload: { title: '', notes: undefined, projectId: undefined, dueDay: undefined },
+      payload: {
+        title: '',
+        notes: undefined,
+        projectId: undefined,
+        dueDay: undefined,
+        open: undefined,
+      },
     },
   ]);
 });
@@ -310,6 +328,7 @@ test('defers until the app is ready, then delivers the queued URL on drain', () 
           notes: undefined,
           projectId: undefined,
           dueDay: undefined,
+          open: undefined,
         },
       },
     ],
@@ -332,6 +351,7 @@ test('does not log user content (the task title) to the exportable log', () => {
         notes: undefined,
         projectId: undefined,
         dueDay: undefined,
+        open: undefined,
       },
     },
   ]);

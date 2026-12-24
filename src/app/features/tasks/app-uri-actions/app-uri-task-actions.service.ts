@@ -19,6 +19,7 @@ import {
   AppUriTaskAction,
   isValidAppUriDueDay,
 } from '../util/parse-app-uri-task-action';
+import { AppUriQuickActionsService } from '../../../core-ui/app-uri-actions/app-uri-quick-actions.service';
 import { PENDING_CAPACITOR_APP_URI_ACTION } from './pending-capacitor-app-uri-action';
 import { escapeHtml } from '../../../util/escape-html';
 
@@ -52,6 +53,7 @@ export class AppUriTaskActionsService implements OnDestroy {
   private _taskService = inject(TaskService);
   private _projectService = inject(ProjectService);
   private _snackService = inject(SnackService);
+  private _appUriQuickActionsService = inject(AppUriQuickActionsService);
   private _dataInitStateService = inject(DataInitStateService);
   private _pendingCapacitorAction$ = inject(PENDING_CAPACITOR_APP_URI_ACTION);
 
@@ -156,7 +158,7 @@ export class AppUriTaskActionsService implements OnDestroy {
     // authoritative — a `+project` in the title can't silently override the
     // validated one — stops a URL from creating tags/projects, and keeps the
     // SUCCESS snack's title matching what is actually stored.
-    this._taskService.add(
+    const taskId = this._taskService.add(
       title,
       false,
       {
@@ -179,6 +181,10 @@ export class AppUriTaskActionsService implements OnDestroy {
       msg: T.F.TASK.S.ADDED_VIA_APP_URI,
       translateParams: { title: escapeHtml(title) },
     });
+
+    if (action.open === 'true') {
+      void this._appUriQuickActionsService.openTask(taskId);
+    }
   }
 
   private _handleComplete(action: AppUriCompleteTaskAction): void {

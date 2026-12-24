@@ -12,12 +12,14 @@ import { DataInitStateService } from '../../../core/data-init/data-init-state.se
 import { T } from '../../../t.const';
 import { Task } from '../task.model';
 import { Project } from '../../project/project.model';
+import { AppUriQuickActionsService } from '../../../core-ui/app-uri-actions/app-uri-quick-actions.service';
 import { AppUriTaskAction } from '../util/parse-app-uri-task-action';
 
 describe('AppUriTaskActionsService', () => {
   let service: AppUriTaskActionsService;
   let taskService: jasmine.SpyObj<TaskService>;
   let snackService: jasmine.SpyObj<SnackService>;
+  let quickActionsService: jasmine.SpyObj<AppUriQuickActionsService>;
   let pendingAction$: Subject<AppUriTaskAction>;
 
   const mockTasks: Task[] = [
@@ -45,6 +47,7 @@ describe('AppUriTaskActionsService', () => {
     taskService = jasmine.createSpyObj('TaskService', ['add', 'setDone']);
     taskService.add.and.returnValue('new-task-id');
     snackService = jasmine.createSpyObj('SnackService', ['open']);
+    quickActionsService = jasmine.createSpyObj('AppUriQuickActionsService', ['openTask']);
     const projectService = { list: () => mockProjects } as unknown as ProjectService;
     const dataInitStateService = {
       isAllDataLoadedInitially$: of(true),
@@ -60,6 +63,7 @@ describe('AppUriTaskActionsService', () => {
         { provide: TaskService, useValue: taskService },
         { provide: ProjectService, useValue: projectService },
         { provide: SnackService, useValue: snackService },
+        { provide: AppUriQuickActionsService, useValue: quickActionsService },
         { provide: DataInitStateService, useValue: dataInitStateService },
         { provide: PENDING_CAPACITOR_APP_URI_ACTION, useValue: pendingAction$ },
       ],
@@ -201,6 +205,27 @@ describe('AppUriTaskActionsService', () => {
           translateParams: { title: 'Buy milk' },
         }),
       );
+    });
+
+    it('opens the new task for open=true', () => {
+      pendingAction$.next({ type: 'add', title: 'Buy milk', open: 'true' });
+
+      expect(quickActionsService.openTask).toHaveBeenCalledOnceWith('new-task-id');
+    });
+
+    [undefined, 'false', ''].forEach((open) => {
+      it(`adds the task without opening it for open=${open}`, () => {
+        pendingAction$.next({ type: 'add', title: 'Buy milk', open });
+
+        expect(taskService.add).toHaveBeenCalledTimes(1);
+        expect(quickActionsService.openTask).not.toHaveBeenCalled();
+      });
+    });
+
+    it('opens nothing when the action is rejected', () => {
+      pendingAction$.next({ type: 'add', title: 'x', dueDay: 'nope', open: 'true' });
+
+      expect(quickActionsService.openTask).not.toHaveBeenCalled();
     });
 
     it('passes through a valid dueDay', () => {
@@ -489,6 +514,7 @@ describe('AppUriTaskActionsService buffering', () => {
         { provide: TaskService, useValue: taskService },
         { provide: ProjectService, useValue: projectService },
         { provide: SnackService, useValue: snackService },
+        { provide: AppUriQuickActionsService, useValue: {} },
         { provide: DataInitStateService, useValue: dataInitStateService },
         { provide: PENDING_CAPACITOR_APP_URI_ACTION, useValue: pendingAction$ },
       ],

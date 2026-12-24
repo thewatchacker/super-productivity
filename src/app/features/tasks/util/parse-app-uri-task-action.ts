@@ -7,6 +7,8 @@ export interface AppUriAddTaskAction {
   projectId?: string;
   /** Raw param value; check with `isValidAppUriDueDay` before using it. */
   dueDay?: string;
+  /** Raw param value; only `true` opens the new task. */
+  open?: string;
 }
 
 export interface AppUriCompleteTaskAction {
@@ -75,6 +77,7 @@ export const parseAppUriTaskAction = (url: string): AppUriTaskAction | null => {
 
   if (action === 'create-task') {
     const dueDay = urlObj.searchParams.get('dueDay');
+    const open = urlObj.searchParams.get('open');
     return {
       type: 'add',
       title,
@@ -85,6 +88,7 @@ export const parseAppUriTaskAction = (url: string): AppUriTaskAction | null => {
         ? { projectId: urlObj.searchParams.get('projectId')! }
         : {}),
       ...(dueDay !== null ? { dueDay } : {}),
+      ...(open !== null ? { open } : {}),
     };
   }
 

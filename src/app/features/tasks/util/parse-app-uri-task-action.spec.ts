@@ -32,6 +32,14 @@ describe('parseAppUriTaskAction', () => {
     });
   });
 
+  it('forwards the open param', () => {
+    expect(
+      parseAppUriTaskAction(
+        'com.super-productivity.app://create-task?title=Buy%20milk&open=true',
+      ),
+    ).toEqual({ type: 'add', title: 'Buy milk', open: 'true' });
+  });
+
   it('parses a complete-task action', () => {
     expect(
       parseAppUriTaskAction(

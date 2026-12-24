@@ -12,19 +12,21 @@ describe('parseAddTaskFromAppUriPayload', () => {
     });
   });
 
-  it('accepts optional notes, projectId and dueDay', () => {
+  it('accepts optional notes, projectId, dueDay and open', () => {
     expect(
       parseAddTaskFromAppUriPayload({
         title: 'Test Task',
         notes: 'Some notes',
         projectId: 'project-1',
         dueDay: '2026-03-21',
+        open: 'true',
       }),
     ).toEqual({
       title: 'Test Task',
       notes: 'Some notes',
       projectId: 'project-1',
       dueDay: '2026-03-21',
+      open: 'true',
     });
   });
 
